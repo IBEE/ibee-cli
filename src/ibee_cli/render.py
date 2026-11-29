@@ -3,7 +3,8 @@
 Every command prints the server's answer as received. Output modes (global
 ``-o/--output``, env ``IBEE_OUTPUT``; ``--json`` is ``-o json``): ``json`` (the
 default), ``yaml``, ``table`` (the items of a list, or the fields of one object) and
-``id`` (one identifier per line). An empty answer (HTTP 204) prints nothing.
+``id`` (one identifier per line). An empty answer prints nothing (since contract
+0.15.0 no operation answers 204: a delete prints its ``deletion`` state).
 
 Errors go to stderr: the HTTP status and the server's code, message and request id
 exactly as the server sent them (``{"error": {...}}`` with the raw body under ``-o
@@ -372,6 +373,10 @@ def _print_error(record: dict) -> None:
         if key in record:
             value = record[key]
             _err(f"  {key}: {'-' if value in (None, '') else value}")
+    # Billing asked for a top-up: say how to add it from here (Billing set the amount; nothing is decided here).
+    if record.get("status") == 402 and record.get("required_topup_minor"):
+        _err(f"  To add credit from the CLI: ibee billing topup --amount-minor {record['required_topup_minor']}"
+             " (prints a payment link; the token needs Billing → Edit)")
 
 
 def exit_code(exc: ApiError) -> int:
