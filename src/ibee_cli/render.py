@@ -373,6 +373,10 @@ def _print_error(record: dict) -> None:
         if key in record:
             value = record[key]
             _err(f"  {key}: {'-' if value in (None, '') else value}")
+    # Billing asked for a top-up: say how to add it from here (Billing set the amount; nothing is decided here).
+    if record.get("status") == 402 and record.get("required_topup_minor"):
+        _err(f"  To add credit from the CLI: ibee billing topup --amount-minor {record['required_topup_minor']}"
+             " (prints a payment link; the token needs Billing → Edit)")
 
 
 def exit_code(exc: ApiError) -> int:

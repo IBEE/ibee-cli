@@ -3,6 +3,10 @@
 
 ## 0.11.0
 
+- Contract 0.15.1: `block-storage list` and the backup policy commands no longer fail
+  on prod answers (volume attachments, `storage_backend`).
+- When Billing refuses a create with a top-up amount (402 `required_topup_minor`), the error
+  also prints `ibee billing topup --amount-minor <amount>` to add the credit from the CLI.
 - Update to public API contract 0.15.0 and the 0.11 Python SDK (`ibee>=0.11.0,<0.12`).
 - Every delete prints the server's answer. The seven that printed nothing (the API
   answered `204`) now print `{"id", "status", "deletion"}`: `vpcs delete`,

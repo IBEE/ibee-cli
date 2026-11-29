@@ -84,6 +84,7 @@ def test_initial_topup_refusal_shows_the_minimum(gw) -> None:
     text = plain(result)
     assert "reason: initial_topup_required" in text
     assert "required_topup_minor: 50000" in text and "billing_currency: INR" in text
+    assert "ibee billing topup --amount-minor 50000" in text
     result = run(["-o", "json", "reserved-ips", "reserve", "--site-id", "VGA"])
     error = json.loads(result.output)["error"]
     assert (error["required_topup_minor"], error["billing_currency"]) == (50000, "INR")
