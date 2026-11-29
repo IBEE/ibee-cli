@@ -16728,7 +16728,13 @@ components:
             - `custom`: a custom origin.'
         origin_id:
           type: string
-          description: Bucket name or custom origin ID.
+          description: The origin's ID. For a bucket origin this can be the bucket's
+            canonical ID rather than its name; `bucket_name` has the name.
+        bucket_name:
+          type: string
+          nullable: true
+          description: Name of the origin bucket when `origin_type` is `bucket`; null
+            for a custom origin.
         cache_policy:
           type: string
           description: 'Caching behaviour in effect.
