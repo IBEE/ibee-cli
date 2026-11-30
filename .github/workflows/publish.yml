@@ -34,7 +34,7 @@ jobs:
     environment: pypi
     # Trusted publishing (OIDC) — no PyPI token needed.
     # Configure at pypi.org: Publishing -> add pending publisher
-    # (project: ibee-cli, owner: devs-ibee, repo: ibee-cli,
+    # (project: ibee-cli, owner: IBEE, repo: ibee-cli,
     #  workflow: publish.yml, environment: pypi)
     permissions:
       id-token: write
