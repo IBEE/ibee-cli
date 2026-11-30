@@ -1,7 +1,7 @@
 # IBEE Solutions CLI
 
 Official command-line interface for the IBEE Solutions cloud platform, built on the
-[`ibee` Python SDK](https://github.com/devs-ibee/ibee-python). It has one command per
+[`ibee` Python SDK](https://github.com/IBEE/ibee-python). It has one command per
 operation of the IBEE public API (contract 0.14.3, 222 operations): each command makes
 that operation's one SDK call and prints the server's answer. The server decides
 prices, eligibility, limits and states; the CLI checks nothing before sending.
@@ -182,7 +182,7 @@ retried. After a retryable failure the CLI prints `Retry safely with:
 ## Development
 
 ```bash
-pip install "ibee @ git+https://github.com/devs-ibee/ibee-python@main"  # or the SDK branch you need
+pip install "ibee @ git+https://github.com/IBEE/ibee-python@main"  # or the SDK branch you need
 pip install -e ".[dev]"
 python scripts/generate_commands.py --check   # the commands match contract/ibee-cloud.yaml
 python scripts/check_sdk_calls.py             # every SDK method has a command, and only those are called
@@ -203,5 +203,5 @@ the CLI's range exists) and ibee-python `main` (or its branch of the same name).
 
 ## Related
 
-- [Python SDK](https://github.com/devs-ibee/ibee-python): `pip install ibee`
+- [Python SDK](https://github.com/IBEE/ibee-python): `pip install ibee`
 - [API documentation](https://ibee.ai/docs/api-reference)

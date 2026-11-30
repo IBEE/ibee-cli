@@ -31,8 +31,8 @@ jobs:
         env:
           SDK_REF: ${{ github.head_ref || github.ref_name }}
         run: |
-          if git ls-remote --exit-code --heads https://github.com/devs-ibee/ibee-python.git "$SDK_REF" > /dev/null; then
-            pip install "ibee @ git+https://github.com/devs-ibee/ibee-python.git@${SDK_REF}"
+          if git ls-remote --exit-code --heads https://github.com/IBEE/ibee-python.git "$SDK_REF" > /dev/null; then
+            pip install "ibee @ git+https://github.com/IBEE/ibee-python.git@${SDK_REF}"
           else
             echo "No ibee-python branch named $SDK_REF; using ibee from PyPI."
           fi

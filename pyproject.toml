@@ -34,7 +34,7 @@ ibee = "ibee_cli.main:app"
 [project.urls]
 Homepage = "https://ibee.ai"
 Documentation = "https://ibee.ai/docs/api-reference"
-Repository = "https://github.com/devs-ibee/ibee-cli"
+Repository = "https://github.com/IBEE/ibee-cli"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -34,11 +34,11 @@ jobs:
           SDK_REF: ${{ github.head_ref || github.ref_name }}
         run: |
           ref=main
-          if git ls-remote --exit-code --heads https://github.com/devs-ibee/ibee-python.git "$SDK_REF" > /dev/null; then
+          if git ls-remote --exit-code --heads https://github.com/IBEE/ibee-python.git "$SDK_REF" > /dev/null; then
             ref="$SDK_REF"
           fi
           echo "Installing ibee from ibee-python $ref"
-          pip install "ibee @ git+https://github.com/devs-ibee/ibee-python.git@${ref}"
+          pip install "ibee @ git+https://github.com/IBEE/ibee-python.git@${ref}"
 
       # pypi: the newest ibee release in the CLI's dependency range. The CLI is released
       # after the SDK, so before that release there is nothing on PyPI to check against.
