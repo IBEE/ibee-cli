@@ -2,7 +2,7 @@
 
 # Command reference
 
-One `ibee` command per operation of the IBEE public API contract 0.15.1 (222 operations). Path parameters are arguments; every query parameter, header and request-body field is an option of the same name (`ssh_key_ids` is `--ssh-key-ids`). `ibee COMMAND --help` shows each option's description from the contract.
+One `ibee` command per operation of the IBEE public API contract 0.16.0 (233 operations). Path parameters are arguments; every query parameter, header and request-body field is an option of the same name (`ssh_key_ids` is `--ssh-key-ids`). `ibee COMMAND --help` shows each option's description from the contract.
 
 ## `ibee vms`
 
@@ -107,6 +107,24 @@ Compute catalog: sites, plans, images and recovery storage plans.
 | `ibee compute images` | `listComputeImages` | `GET /compute/images` |
 | `ibee compute snapshot-storage-plans` | `listSnapshotStoragePlans` | `GET /compute/plans/snapshot-storage` |
 | `ibee compute backup-storage-plans` | `listBackupStoragePlans` | `GET /compute/plans/backup-storage` |
+
+## `ibee kubernetes`
+
+Managed Kubernetes clusters, node pools, operations and kubeconfig.
+
+| Command | Operation | API |
+| --- | --- | --- |
+| `ibee kubernetes plans` | `listKubernetesPlans` | `GET /kubernetes/plans` |
+| `ibee kubernetes list` | `listKubernetesClusters` | `GET /kubernetes/clusters` |
+| `ibee kubernetes create` | `createKubernetesCluster` | `POST /kubernetes/clusters` |
+| `ibee kubernetes get CLUSTER_ID` | `getKubernetesCluster` | `GET /kubernetes/clusters/{cluster_id}` |
+| `ibee kubernetes delete CLUSTER_ID` (asks for confirmation; `--yes` skips it) | `deleteKubernetesCluster` | `DELETE /kubernetes/clusters/{cluster_id}` |
+| `ibee kubernetes delete-preview CLUSTER_ID` | `getKubernetesClusterDeletePreview` | `GET /kubernetes/clusters/{cluster_id}/delete-preview` |
+| `ibee kubernetes kubeconfig CLUSTER_ID` | `getKubernetesKubeconfig` | `POST /kubernetes/clusters/{cluster_id}/kubeconfig` |
+| `ibee kubernetes node-pools create CLUSTER_ID` | `createKubernetesNodePool` | `POST /kubernetes/clusters/{cluster_id}/node-pools` |
+| `ibee kubernetes node-pools resize CLUSTER_ID NODE_POOL_ID` | `updateKubernetesNodePool` | `PATCH /kubernetes/clusters/{cluster_id}/node-pools/{node_pool_id}` |
+| `ibee kubernetes node-pools delete CLUSTER_ID NODE_POOL_ID` (asks for confirmation; `--yes` skips it) | `deleteKubernetesNodePool` | `DELETE /kubernetes/clusters/{cluster_id}/node-pools/{node_pool_id}` |
+| `ibee kubernetes operation OPERATION_ID` | `getKubernetesOperation` | `GET /kubernetes/operations/{operation_id}` |
 
 ## `ibee block-storage`
 
