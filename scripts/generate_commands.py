@@ -62,6 +62,7 @@ HEADER = (
 GROUPS = [
     ("vms", "vms", "Cloud VMs"),
     ("gpus", "gpus", "GPU VMs"),
+    ("vpus", "vpus", "VPU VMs (video processing card; hourly only, no resize or events)"),
     ("ops", "ops", "Async compute operations of cloud and GPU VMs"),
     ("compute", "compute", "Compute catalog: sites, plans, images and recovery storage plans"),
     ("kubernetes", "kubernetes", "Managed Kubernetes clusters, node pools, operations and kubeconfig"),
@@ -84,6 +85,9 @@ SUBGROUP_HELP = {
     "gpus snapshots": "GPU VM snapshots",
     "gpus backup-policy": "GPU VM automated backup policy",
     "gpus backups": "GPU VM backup runs, recovery points and restores",
+    "vpus snapshots": "VPU VM snapshots",
+    "vpus backup-policy": "VPU VM automated backup policy",
+    "vpus backups": "VPU VM backup runs, recovery points and restores",
     "kubernetes node-pools": "Node pools of a Kubernetes cluster",
     "buckets lifecycle": "Bucket lifecycle rules",
     "buckets cors": "Bucket CORS rules",
@@ -155,6 +159,9 @@ VM_COMMANDS = {
 COMMANDS = {
     **{op.format(K="CloudVm"): "vms " + name for op, name in VM_COMMANDS.items()},
     **{op.format(K="GpuVm"): "gpus " + name for op, name in VM_COMMANDS.items()},
+    # VPU VMs (contract 0.17.0) have no resize, resize pre-check or events.
+    **{op.format(K="VpuVm"): "vpus " + name for op, name in VM_COMMANDS.items()
+       if name not in ("resize", "resize-precheck", "events")},
     "getComputeOperation": "ops get",
     # Billing
     "getBillingWallet": "billing wallet",
@@ -177,6 +184,7 @@ COMMANDS = {
     "updateKubernetesNodePool": "kubernetes node-pools resize",
     "deleteKubernetesNodePool": "kubernetes node-pools delete",
     "getKubernetesOperation": "kubernetes operation",
+    "getKubernetesClusterResources": "kubernetes resources",
     # Block Storage
     "listBlockStoragePlans": "block-storage plans",
     "listBlockVolumes": "block-storage list",
@@ -335,11 +343,11 @@ CONFIRM = {
     "destroySecretManagerSecretVersions",  # permanent: destroyed versions can't come back
     "revokeS3Credential",
     "purgeCdnCache",
-    *(op.format(K=k) for k in ("CloudVm", "GpuVm") for op in ("restore{K}Snapshot", "restore{K}Backup", "cancel{K}BackupRestore", "detach{K}Volume")),
+    *(op.format(K=k) for k in ("CloudVm", "GpuVm", "VpuVm") for op in ("restore{K}Snapshot", "restore{K}Backup", "cancel{K}BackupRestore", "detach{K}Volume")),
 }
 
 #: The VM creates: ``billing_catalog`` may be built from the plan (``--billing-interval``).
-VM_CREATES = {"createCloudVm": "cloud", "createGpuVm": "gpu"}
+VM_CREATES = {"createCloudVm": "cloud", "createGpuVm": "gpu", "createVpuVm": "vpu"}
 #: The VM resizes: the same, for the target plan named by the CLI-only ``--plan-id``.
 VM_RESIZES = {"resizeCloudVm": "cloud", "resizeGpuVm": "gpu"}
 

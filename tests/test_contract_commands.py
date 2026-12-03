@@ -22,13 +22,14 @@ from ibee_cli.main import app
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONTRACT = yaml.safe_load((ROOT / "contract" / "ibee-cloud.yaml").read_text(encoding="utf-8"))
 COMPONENTS = CONTRACT["components"]
-VM_CREATES = {"createCloudVm", "createGpuVm"}
+VM_CREATES = {"createCloudVm", "createGpuVm", "createVpuVm"}
 VM_RESIZES = {"resizeCloudVm", "resizeGpuVm"}
 #: Destructive commands besides DELETE: they ask for confirmation unless --yes.
 CONFIRMED_POSTS = {
     "enableSecretManagerWorkspace", "destroySecretManagerSecretVersions", "revokeS3Credential", "purgeCdnCache",
     "restoreCloudVmSnapshot", "restoreCloudVmBackup", "detachCloudVmVolume", "cancelCloudVmBackupRestore",
     "restoreGpuVmSnapshot", "restoreGpuVmBackup", "detachGpuVmVolume", "cancelGpuVmBackupRestore",
+    "restoreVpuVmSnapshot", "restoreVpuVmBackup", "detachVpuVmVolume", "cancelVpuVmBackupRestore",
 }
 #: Convenience commands besides the one command per operation (they call the SDK's helpers).
 CONVENIENCES = {"buckets objects upload"}
@@ -127,8 +128,8 @@ TREE = command_tree()
 
 
 def test_one_command_per_operation() -> None:
-    assert len(OPS) == 233
-    assert CONTRACT["info"]["version"] == "0.16.0"
+    assert len(OPS) == 266
+    assert CONTRACT["info"]["version"] == "0.17.0"
     assert set(TREE) == {op.id for op in OPS}
 
 
