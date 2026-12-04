@@ -8,9 +8,23 @@ on:
   workflow_dispatch:
 
 jobs:
+  route-sdk-calls:
+    if: (github.base_ref == 'main' || github.ref == 'refs/heads/main')
+    permissions: {}
+    uses: relayrunner/actions/.github/workflows/relay.yml@705d718b517db4734bc71c91dfde2d52f55d6a52 # v1
+    with:
+      blacksmith: blacksmith-4vcpu-ubuntu-2404
+      github: ubuntu-24.04
+
   sdk-calls:
     name: SDK calls exist (ibee from ${{ matrix.sdk }})
-    runs-on: ubuntu-latest
+    needs: route-sdk-calls
+    if: >-
+      !cancelled() &&
+      (needs.route-sdk-calls.result == 'success' || needs.route-sdk-calls.result == 'skipped')
+    runs-on: >-
+      ${{ needs.route-sdk-calls.result == 'skipped' && 'ubuntu-latest'
+        || needs.route-sdk-calls.outputs.runner }}
     strategy:
       fail-fast: false
       matrix:
