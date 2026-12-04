@@ -2,7 +2,7 @@
 
 Official command-line interface for the IBEE Solutions cloud platform, built on the
 [`ibee` Python SDK](https://github.com/IBEE/ibee-python). It has one command per
-operation of the IBEE public API (contract 0.14.3, 222 operations): each command makes
+operation of the IBEE public API (contract 0.16.0, 233 operations): each command makes
 that operation's one SDK call and prints the server's answer. The server decides
 prices, eligibility, limits and states; the CLI checks nothing before sending.
 
@@ -35,9 +35,9 @@ sent as every operation's `workspace_id`.
 
 ## Commands
 
-`ibee --help` lists the groups (`vms`, `gpus`, `ops`, `compute`, `block-storage`,
-`buckets`, `cdn`, `secrets`, `vpcs`, `reserved-ips`, `firewalls`, `load-balancers`,
-`registries`, `billing`); [COMMANDS.md](COMMANDS.md) lists every command with its API operation,
+`ibee --help` lists the groups (`vms`, `gpus`, `ops`, `compute`, `kubernetes`,
+`block-storage`, `buckets`, `cdn`, `secrets`, `vpcs`, `reserved-ips`, `firewalls`,
+`load-balancers`, `registries`, `billing`); [COMMANDS.md](COMMANDS.md) lists every command with its API operation,
 and `ibee COMMAND --help` shows each option's description from the contract.
 
 Every command follows the contract, field for field:
@@ -49,8 +49,9 @@ Every command follows the contract, field for field:
 - booleans are `--name/--no-name`; arrays of strings or numbers repeat the option
   (`--tags a --tags b`); objects and arrays of objects take JSON, and a JSON value of
   `@FILE` reads the file, `@-` standard input (`--rules @rules.json`);
-- `X-Idempotency-Key` (and Container Registry's `Idempotency-Key`) is
-  `--idempotency-key`; without it the SDK sends a new random key.
+- `X-Idempotency-Key` (and the `Idempotency-Key` of Container Registry plan upgrade,
+  Secret Manager enable and app-credential create, and load balancer and Kubernetes
+  changes) is `--idempotency-key`; without it the SDK sends a new random key.
 
 ```bash
 ibee compute sites

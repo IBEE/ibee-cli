@@ -2,7 +2,7 @@
 
 # Command reference
 
-One `ibee` command per operation of the IBEE public API contract 0.15.1 (222 operations). Path parameters are arguments; every query parameter, header and request-body field is an option of the same name (`ssh_key_ids` is `--ssh-key-ids`). `ibee COMMAND --help` shows each option's description from the contract.
+One `ibee` command per operation of the IBEE public API contract 0.17.0 (266 operations). Path parameters are arguments; every query parameter, header and request-body field is an option of the same name (`ssh_key_ids` is `--ssh-key-ids`). `ibee COMMAND --help` shows each option's description from the contract.
 
 ## `ibee vms`
 
@@ -88,6 +88,45 @@ GPU VMs.
 | `ibee gpus backups restore-status RESTORE_ID` | `getGpuVmBackupRestore` | `GET /compute/gpu-vm-backups/restores/{restore_id}` |
 | `ibee gpus backups restore-cancel RESTORE_ID` (asks for confirmation; `--yes` skips it) | `cancelGpuVmBackupRestore` | `POST /compute/gpu-vm-backups/restores/{restore_id}/actions/cancel` |
 
+## `ibee vpus`
+
+VPU VMs (video processing card; hourly only, no resize or events).
+
+| Command | Operation | API |
+| --- | --- | --- |
+| `ibee vpus list` | `listVpuVms` | `GET /compute/vpu-vms` |
+| `ibee vpus create` | `createVpuVm` | `POST /compute/vpu-vms` |
+| `ibee vpus get VM_ID` | `getVpuVm` | `GET /compute/vpu-vms/{vm_id}` |
+| `ibee vpus delete VM_ID` (asks for confirmation; `--yes` skips it) | `deleteVpuVm` | `DELETE /compute/vpu-vms/{vm_id}` |
+| `ibee vpus start VM_ID` | `startVpuVm` | `POST /compute/vpu-vms/{vm_id}/actions/start` |
+| `ibee vpus stop VM_ID` | `stopVpuVm` | `POST /compute/vpu-vms/{vm_id}/actions/stop` |
+| `ibee vpus reboot VM_ID` | `rebootVpuVm` | `POST /compute/vpu-vms/{vm_id}/actions/reboot` |
+| `ibee vpus metrics VM_ID` | `getVpuVmMetrics` | `GET /compute/vpu-vms/{vm_id}/metrics` |
+| `ibee vpus access-update VM_ID` | `updateVpuVmAccess` | `PATCH /compute/vpu-vms/{vm_id}/actions/access` |
+| `ibee vpus volume-attach VM_ID` | `attachVpuVmVolume` | `POST /compute/vpu-vms/{vm_id}/actions/attach-volume` |
+| `ibee vpus volume-detach VM_ID` (asks for confirmation; `--yes` skips it) | `detachVpuVmVolume` | `POST /compute/vpu-vms/{vm_id}/actions/detach-volume` |
+| `ibee vpus metrics-timeseries VM_ID` | `getVpuVmMetricsTimeseries` | `GET /compute/vpu-vms/{vm_id}/metrics/timeseries` |
+| `ibee vpus bandwidth VM_ID` | `getVpuVmBandwidth` | `GET /compute/vpu-vms/{vm_id}/metrics/bandwidth` |
+| `ibee vpus snapshots list VM_ID` | `listVpuVmSnapshots` | `GET /compute/vpu-vms/{vm_id}/snapshots` |
+| `ibee vpus snapshots create VM_ID` | `createVpuVmSnapshot` | `POST /compute/vpu-vms/{vm_id}/snapshots` |
+| `ibee vpus snapshots restore SNAPSHOT_SET_ID` (asks for confirmation; `--yes` skips it) | `restoreVpuVmSnapshot` | `POST /compute/vpu-vm-snapshots/{snapshot_set_id}/actions/restore` |
+| `ibee vpus snapshots list-all` | `listAllVpuVmSnapshots` | `GET /compute/vpu-vm-snapshots` |
+| `ibee vpus snapshots get SNAPSHOT_SET_ID` | `getVpuVmSnapshot` | `GET /compute/vpu-vm-snapshots/{snapshot_set_id}` |
+| `ibee vpus snapshots delete SNAPSHOT_SET_ID` (asks for confirmation; `--yes` skips it) | `deleteVpuVmSnapshot` | `DELETE /compute/vpu-vm-snapshots/{snapshot_set_id}` |
+| `ibee vpus snapshots restore-status RESTORE_ID` | `getVpuVmSnapshotRestore` | `GET /compute/vpu-vm-snapshots/restores/{restore_id}` |
+| `ibee vpus backup-policy get VM_ID` | `getVpuVmBackupPolicy` | `GET /compute/vpu-vms/{vm_id}/backups/policy` |
+| `ibee vpus backup-policy update VM_ID` | `updateVpuVmBackupPolicy` | `PATCH /compute/vpu-vms/{vm_id}/backups/policy` |
+| `ibee vpus backup-policy enable VM_ID` | `enableVpuVmBackups` | `POST /compute/vpu-vms/{vm_id}/backups/enable` |
+| `ibee vpus backup-policy disable VM_ID` | `disableVpuVmBackups` | `POST /compute/vpu-vms/{vm_id}/backups/disable` |
+| `ibee vpus backups list VM_ID` | `listVpuVmBackupRuns` | `GET /compute/vpu-vms/{vm_id}/backups/runs` |
+| `ibee vpus backups create VM_ID` | `createVpuVmBackupRun` | `POST /compute/vpu-vms/{vm_id}/backups/runs` |
+| `ibee vpus backups restore VM_ID` (asks for confirmation; `--yes` skips it) | `restoreVpuVmBackup` | `POST /compute/vpu-vms/{vm_id}/backups/actions/restore` |
+| `ibee vpus backups list-all` | `listAllVpuVmBackupRuns` | `GET /compute/vpu-vm-backups/runs` |
+| `ibee vpus backups get RUN_ID` | `getVpuVmBackupRun` | `GET /compute/vpu-vm-backups/runs/{run_id}` |
+| `ibee vpus backups delete RUN_ID` (asks for confirmation; `--yes` skips it) | `deleteVpuVmBackupRun` | `DELETE /compute/vpu-vm-backups/runs/{run_id}` |
+| `ibee vpus backups restore-status RESTORE_ID` | `getVpuVmBackupRestore` | `GET /compute/vpu-vm-backups/restores/{restore_id}` |
+| `ibee vpus backups restore-cancel RESTORE_ID` (asks for confirmation; `--yes` skips it) | `cancelVpuVmBackupRestore` | `POST /compute/vpu-vm-backups/restores/{restore_id}/actions/cancel` |
+
 ## `ibee ops`
 
 Async compute operations of cloud and GPU VMs.
@@ -107,6 +146,25 @@ Compute catalog: sites, plans, images and recovery storage plans.
 | `ibee compute images` | `listComputeImages` | `GET /compute/images` |
 | `ibee compute snapshot-storage-plans` | `listSnapshotStoragePlans` | `GET /compute/plans/snapshot-storage` |
 | `ibee compute backup-storage-plans` | `listBackupStoragePlans` | `GET /compute/plans/backup-storage` |
+
+## `ibee kubernetes`
+
+Managed Kubernetes clusters, node pools, operations and kubeconfig.
+
+| Command | Operation | API |
+| --- | --- | --- |
+| `ibee kubernetes plans` | `listKubernetesPlans` | `GET /kubernetes/plans` |
+| `ibee kubernetes list` | `listKubernetesClusters` | `GET /kubernetes/clusters` |
+| `ibee kubernetes create` | `createKubernetesCluster` | `POST /kubernetes/clusters` |
+| `ibee kubernetes get CLUSTER_ID` | `getKubernetesCluster` | `GET /kubernetes/clusters/{cluster_id}` |
+| `ibee kubernetes delete CLUSTER_ID` (asks for confirmation; `--yes` skips it) | `deleteKubernetesCluster` | `DELETE /kubernetes/clusters/{cluster_id}` |
+| `ibee kubernetes delete-preview CLUSTER_ID` | `getKubernetesClusterDeletePreview` | `GET /kubernetes/clusters/{cluster_id}/delete-preview` |
+| `ibee kubernetes resources CLUSTER_ID` | `getKubernetesClusterResources` | `GET /kubernetes/clusters/{cluster_id}/resources` |
+| `ibee kubernetes kubeconfig CLUSTER_ID` | `getKubernetesKubeconfig` | `POST /kubernetes/clusters/{cluster_id}/kubeconfig` |
+| `ibee kubernetes node-pools create CLUSTER_ID` | `createKubernetesNodePool` | `POST /kubernetes/clusters/{cluster_id}/node-pools` |
+| `ibee kubernetes node-pools resize CLUSTER_ID NODE_POOL_ID` | `updateKubernetesNodePool` | `PATCH /kubernetes/clusters/{cluster_id}/node-pools/{node_pool_id}` |
+| `ibee kubernetes node-pools delete CLUSTER_ID NODE_POOL_ID` (asks for confirmation; `--yes` skips it) | `deleteKubernetesNodePool` | `DELETE /kubernetes/clusters/{cluster_id}/node-pools/{node_pool_id}` |
+| `ibee kubernetes operation OPERATION_ID` | `getKubernetesOperation` | `GET /kubernetes/operations/{operation_id}` |
 
 ## `ibee block-storage`
 

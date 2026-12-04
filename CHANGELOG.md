@@ -1,6 +1,30 @@
 # Changelog
 
 
+## 0.12.0 (3 December 2026)
+
+- VPU VMs (contract 0.17.0, 266 commands). New `ibee vpus` group with the `gpus`
+  commands minus `resize`, `resize-precheck` and `events`: `list` (one answer, no
+  paging), `create` (`--vpu-model`, `--vpu-count 1`; `--billing-interval HOURLY` builds
+  `billing_catalog` from the plan), `get`, `delete`, power, access, volumes, metrics,
+  `snapshots`, `backup-policy` and `backups`. `ibee compute plans --vm-type vpu` lists
+  the hourly VPU plans (with `vpu_model`, `vpu_count`); `ibee compute images --vm-type
+  vpu` the VPU images.
+- `ibee kubernetes resources CLUSTER_ID`: the cluster's VPC, subnet, NAT gateway,
+  firewall group and PVC volumes. `kubernetes delete-preview` shows `retained_volumes`;
+  VM answers show `managed_by` (`kubernetes` on cluster workers).
+- Managed Kubernetes: clusters, node pools, operations, kubeconfig (contract 0.16.0,
+  233 commands); needs the 0.12 Python SDK (`ibee>=0.12.0,<0.13`). New `ibee kubernetes`
+  group: `plans`, `list`, `create`, `get`, `delete`, `delete-preview`, `kubeconfig`,
+  `operation`, and `node-pools create`, `node-pools resize`, `node-pools delete`.
+  `kubernetes delete CLUSTER_ID --delete '{"vpc":true,"nat_gateway":true}'` also
+  deletes the VPC and NAT gateway the cluster created. `kubernetes kubeconfig` prints
+  the API's answer (`filename` and the `kubeconfig` YAML) like any other command.
+- Kubernetes changes take `--idempotency-key`; without it the SDK sends a random `Idempotency-Key`.
+- Contract 0.15.2 and 0.15.3 help text: reserved IP detach and S3 credential revoke
+  answer with `deletion`, load balancer regions report `public_ip_targets` and
+  `target_kinds`, and `ip` targets may be your own VMs' public IPs.
+
 ## 0.11.1
 
 - First release from github.com/IBEE. No code changes; checks trusted publishing from the IBEE repo.
