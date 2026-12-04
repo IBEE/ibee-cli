@@ -2,7 +2,7 @@
 
 # Command reference
 
-One `ibee` command per operation of the IBEE public API contract 0.17.0 (266 operations). Path parameters are arguments; every query parameter, header and request-body field is an option of the same name (`ssh_key_ids` is `--ssh-key-ids`). `ibee COMMAND --help` shows each option's description from the contract.
+One `ibee` command per operation of the IBEE public API contract 0.18.0 (271 operations). Path parameters are arguments; every query parameter, header and request-body field is an option of the same name (`ssh_key_ids` is `--ssh-key-ids`). `ibee COMMAND --help` shows each option's description from the contract.
 
 ## `ibee vms`
 
@@ -382,3 +382,15 @@ Organization wallet balance and top-ups.
 | --- | --- | --- |
 | `ibee billing wallet` | `getBillingWallet` | `GET /billing/wallet` |
 | `ibee billing topup` | `createBillingTopup` | `POST /billing/topups` |
+
+## `ibee api-tokens`
+
+Platform API tokens: scopes, create, list, read and revoke.
+
+| Command | Operation | API |
+| --- | --- | --- |
+| `ibee api-tokens list` | `listApiTokens` | `GET /api-tokens` |
+| `ibee api-tokens create` | `createApiToken` | `POST /api-tokens` |
+| `ibee api-tokens get TOKEN_ID` | `getApiToken` | `GET /api-tokens/{token_id}` |
+| `ibee api-tokens delete TOKEN_ID` (asks for confirmation; `--yes` skips it) | `deleteApiToken` | `DELETE /api-tokens/{token_id}` |
+| `ibee api-tokens scopes` | `listApiTokenScopes` | `GET /api-token-scopes` |

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: IBEE Solutions API
-  version: 0.17.0
+  version: 0.18.0
   description: |
     Public API reference for IBEE Solutions.
 
@@ -74,6 +74,10 @@ tags:
     description: Create and manage Managed Kubernetes clusters and their node pools, and download a cluster's kubeconfig. Workloads are managed with kubectl and the Kubernetes API, not this API.
     x-fern-display-name: Kubernetes
     x-displayName: Kubernetes
+  - name: ApiTokens
+    description: Create, list, read and revoke the organization's platform API tokens with an API token. A new token never gets more access than the token that creates it.
+    x-fern-display-name: API Tokens
+    x-displayName: API Tokens
 
 security:
   - IbeeApiToken: []
@@ -4422,6 +4426,305 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
+  /api-tokens:
+    get:
+      tags:
+        - ApiTokens
+      summary: List API tokens
+      description: "Lists the platform API tokens of the calling token's owner in its organization, newest first, including revoked and expired ones. Token values are never returned. Requires scope: api-tokens.read."
+      operationId: listApiTokens
+      x-fern-sdk-group-name: apiTokens
+      x-fern-sdk-method-name: list
+      x-ibee-required-scope: api-tokens.read
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      responses:
+        "200":
+          description: Tokens returned successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiTokenList"
+              example:
+                items:
+                  - id: cred_7f3a9c2e
+                    name: ci-deploy
+                    description: GitHub Actions deploys
+                    scopes:
+                      - vm.read
+                      - vm.write
+                    workspace_scope: selected
+                    workspace_ids:
+                      - "907479"
+                    status: active
+                    token_prefix: ibee_prod_key_ab12
+                    expires_at: "2027-06-30T00:00:00Z"
+                    last_used_at: null
+                    created_at: "2026-12-02T10:00:00Z"
+                total: 1
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/ContentTooLarge"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
+    post:
+      tags:
+        - ApiTokens
+      summary: Create an API token
+      description: "Creates a platform API token in the calling token's organization, owned by the same person, and returns its value once in `token`. The new token never gets more access than the calling token: every scope in `scopes` must be one the calling token holds (403 `scope_not_held`); `workspace_ids` must be workspaces the calling token can reach, and a token limited to some workspaces cannot create one for every workspace (403 `workspace_not_held`); `expires_at` cannot be later than the calling token's expiry (403 `expiry_exceeds_parent`). Leave out `workspace_ids` to get the calling token's workspaces and `expires_at` to get its expiry. The token's user must still be an Owner or Admin of the organization, identity-verified, and the organization must not be restricted, as for a token created in the portal. Requires scope: api-tokens.write."
+      operationId: createApiToken
+      x-fern-sdk-group-name: apiTokens
+      x-fern-sdk-method-name: create
+      x-ibee-required-scope: api-tokens.write
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiTokenCreateRequest"
+            example:
+              name: ci-deploy
+              description: GitHub Actions deploys
+              scopes:
+                - vm.read
+                - vm.write
+              workspace_ids:
+                - "907479"
+              expires_at: "2027-06-30T00:00:00Z"
+      responses:
+        "201":
+          description: Token created. `token` is shown only in this answer and cannot be read again.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiTokenCreated"
+              example:
+                id: cred_7f3a9c2e
+                name: ci-deploy
+                description: GitHub Actions deploys
+                scopes:
+                  - vm.read
+                  - vm.write
+                workspace_scope: selected
+                workspace_ids:
+                  - "907479"
+                status: active
+                token_prefix: ibee_prod_key_ab12
+                expires_at: "2027-06-30T00:00:00Z"
+                last_used_at: null
+                created_at: "2026-12-02T10:00:00Z"
+                token: ibee_prod_key_ab12cd34ef56.Xy9kQ2mN7pL4rT8v
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: >-
+            The calling token may not create this token. Escalation refusals:
+            `scope_not_held` (a scope in `scopes` is not held by the calling
+            token), `workspace_not_held` (a workspace in `workspace_ids`, or
+            every workspace, is outside the calling token's workspaces) and
+            `expiry_exceeds_parent` (`expires_at` is later than the calling
+            token's expiry). Also the gateway's codes, such as
+            `insufficient_scope` (with `required_scope: api-tokens.write`) and
+            `principal_permission_denied` (the token's user is no longer an
+            Owner or Admin of the organization), and on writes
+            `organization_restricted` and `verification_required`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: scope_not_held
+                message: The new token asks for scopes the calling token does not hold.
+                request_id: req_4b1d7e
+        "413":
+          $ref: "#/components/responses/ContentTooLarge"
+        "422":
+          description: >-
+            `validation_error`: the body is not JSON, `name` is empty or longer
+            than 100 characters, `description` is longer than 500 characters,
+            `scopes` is empty or names an unknown scope (see
+            `GET /api-token-scopes`), or `expires_at` is not an RFC 3339 time
+            in the future.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "423":
+          $ref: "#/components/responses/Locked"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
+  /api-tokens/{token_id}:
+    get:
+      tags:
+        - ApiTokens
+      summary: Get an API token
+      description: "Returns one platform API token of the calling token's owner, without its value. 404 when the ID is unknown or belongs to another person or organization. Requires scope: api-tokens.read."
+      operationId: getApiToken
+      x-fern-sdk-group-name: apiTokens
+      x-fern-sdk-method-name: get
+      x-ibee-required-scope: api-tokens.read
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+        - $ref: "#/components/parameters/ApiTokenId"
+      responses:
+        "200":
+          description: Token returned successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiToken"
+              example:
+                id: cred_7f3a9c2e
+                name: ci-deploy
+                description: GitHub Actions deploys
+                scopes:
+                  - vm.read
+                  - vm.write
+                workspace_scope: selected
+                workspace_ids:
+                  - "907479"
+                status: active
+                token_prefix: ibee_prod_key_ab12
+                expires_at: "2027-06-30T00:00:00Z"
+                last_used_at: "2026-12-02T11:30:00Z"
+                created_at: "2026-12-02T10:00:00Z"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/ContentTooLarge"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
+    delete:
+      tags:
+        - ApiTokens
+      summary: Revoke an API token
+      description: "Revokes a platform API token of the calling token's owner. It stops working on its next call and cannot be restored; it stays listed with `status: revoked`. A token may revoke itself. Revoking an already revoked token answers 200 with the same shape. 404 when the ID is unknown or belongs to another person or organization. Requires scope: api-tokens.write."
+      operationId: deleteApiToken
+      x-fern-sdk-group-name: apiTokens
+      x-fern-sdk-method-name: delete
+      x-ibee-required-scope: api-tokens.write
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+        - $ref: "#/components/parameters/ApiTokenId"
+      responses:
+        "200":
+          description: Token revoked.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiTokenRevoked"
+              example:
+                id: cred_7f3a9c2e
+                status: revoked
+                revoked_at: "2026-12-02T12:00:00Z"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/ContentTooLarge"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "423":
+          $ref: "#/components/responses/Locked"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
+  /api-token-scopes:
+    get:
+      tags:
+        - ApiTokens
+      summary: List API token scopes
+      description: "Lists every scope a platform API token can hold, with what it allows. A token you create can only get scopes the calling token holds. Requires scope: api-tokens.read."
+      operationId: listApiTokenScopes
+      x-fern-sdk-group-name: apiTokens
+      x-fern-sdk-method-name: listScopes
+      x-ibee-required-scope: api-tokens.read
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+      responses:
+        "200":
+          description: Scopes returned successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiTokenScopeList"
+              example:
+                items:
+                  - scope: vm.read
+                    description: View Cloud and GPU VMs.
+                  - scope: vm.write
+                    description: Create, change and delete Cloud and GPU VMs.
+                  - scope: api-tokens.read
+                    description: List and read API tokens. Never returns token values.
+                  - scope: api-tokens.write
+                    description: Create and revoke API tokens, never with more access than the calling token.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/ContentTooLarge"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /compute/sites:
@@ -11641,6 +11944,14 @@ components:
       schema:
         type: string
         minLength: 1
+    ApiTokenId:
+      name: token_id
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+      description: The API token's ID (`id` in its answers).
     AccessKeyId:
       name: access_key_id
       in: path
@@ -12251,6 +12562,210 @@ components:
           type: string
           format: date-time
           nullable: true
+
+    ApiTokenCreateRequest:
+      description: "Body of `POST /api-tokens`. The new token never gets more access than the calling token."
+      type: object
+      required:
+        - name
+        - scopes
+      properties:
+        name:
+          description: What will use the token, for example `ci-deploy`.
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: ci-deploy
+        description:
+          description: Optional note about the token.
+          type: string
+          maxLength: 500
+          example: GitHub Actions deploys
+        scopes:
+          description: Scopes to grant, from `GET /api-token-scopes`. Each one must be held by the calling token.
+          type: array
+          minItems: 1
+          items:
+            type: string
+          example:
+            - vm.read
+            - vm.write
+        workspace_ids:
+          description: >-
+            Workspaces the token may use. Leave out (or send an empty list) for
+            the calling token's workspaces: every workspace when the calling
+            token has every workspace. Each one must be reachable by the calling
+            token.
+          type: array
+          items:
+            type: string
+          example:
+            - "907479"
+        expires_at:
+          description: >-
+            When the token stops working (RFC 3339). Leave out for the calling
+            token's expiry, or no expiry when the calling token has none. Never
+            later than the calling token's expiry.
+          type: string
+          format: date-time
+          example: "2027-06-30T00:00:00Z"
+
+    ApiToken:
+      description: A platform API token, without its value.
+      type: object
+      required:
+        - id
+        - name
+        - scopes
+        - workspace_scope
+        - workspace_ids
+        - status
+        - created_at
+      properties:
+        id:
+          description: The token's ID (its credential ID). Not secret.
+          type: string
+          example: cred_7f3a9c2e
+        name:
+          description: The token's name.
+          type: string
+          example: ci-deploy
+        description:
+          description: The token's note, if any.
+          type: string
+          nullable: true
+          example: GitHub Actions deploys
+        scopes:
+          description: The scopes the token holds.
+          type: array
+          items:
+            type: string
+          example:
+            - vm.read
+            - vm.write
+        workspace_scope:
+          description: "`all`: every workspace of the organization, including ones created later. `selected`: only `workspace_ids`."
+          type: string
+          enum:
+            - all
+            - selected
+          example: selected
+        workspace_ids:
+          description: The workspaces the token may use; empty when `workspace_scope` is `all`.
+          type: array
+          items:
+            type: string
+          example:
+            - "907479"
+        status:
+          description: "`active`, `revoked`, or `expired` (active but past `expires_at`)."
+          type: string
+          enum:
+            - active
+            - revoked
+            - expired
+          example: active
+        token_prefix:
+          description: The start of the token, to recognise it. Never the secret part.
+          type: string
+          example: ibee_prod_key_ab12
+        expires_at:
+          description: When the token stops working, or null when it does not expire.
+          type: string
+          format: date-time
+          nullable: true
+          example: "2027-06-30T00:00:00Z"
+        last_used_at:
+          description: The last time a call with the token was allowed, or null.
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          description: When the token was created.
+          type: string
+          format: date-time
+          example: "2026-12-02T10:00:00Z"
+
+    ApiTokenCreated:
+      description: "A new platform API token with its value, returned once by `POST /api-tokens`."
+      allOf:
+        - $ref: "#/components/schemas/ApiToken"
+        - type: object
+          required:
+            - token
+          properties:
+            token:
+              description: "The token to send as `Authorization: Bearer <token>`. Shown only in this answer; store it straight away."
+              type: string
+              example: ibee_prod_key_ab12cd34ef56.Xy9kQ2mN7pL4rT8v
+
+    ApiTokenList:
+      description: "Platform API tokens returned by `GET /api-tokens`."
+      type: object
+      required:
+        - items
+        - total
+      properties:
+        items:
+          description: The tokens, newest first.
+          type: array
+          items:
+            $ref: "#/components/schemas/ApiToken"
+        total:
+          description: How many tokens there are.
+          type: integer
+          example: 1
+
+    ApiTokenRevoked:
+      description: "The answer of `DELETE /api-tokens/{token_id}`. The same on a token that was already revoked."
+      type: object
+      required:
+        - id
+        - status
+        - revoked_at
+      properties:
+        id:
+          description: The revoked token's ID.
+          type: string
+          example: cred_7f3a9c2e
+        status:
+          type: string
+          enum:
+            - revoked
+          example: revoked
+        revoked_at:
+          description: When the token was revoked.
+          type: string
+          format: date-time
+          example: "2026-12-02T12:00:00Z"
+
+    ApiTokenScope:
+      description: A scope a platform API token can hold.
+      type: object
+      required:
+        - scope
+        - description
+      properties:
+        scope:
+          description: The scope name, for example `vm.read`.
+          type: string
+          example: vm.read
+        description:
+          description: What the scope allows.
+          type: string
+          example: View Cloud and GPU VMs.
+
+    ApiTokenScopeList:
+      description: "Scopes returned by `GET /api-token-scopes`."
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          description: Every scope a token can hold.
+          type: array
+          items:
+            $ref: "#/components/schemas/ApiTokenScope"
 
     ComputeSiteList:
       description: Sites returned by `GET /compute/sites`.

@@ -249,3 +249,44 @@ def test_delete_prints_the_deletion_answer(gw) -> None:
     assert run(["-o", "id", "vpcs", "delete", "vpc-1", "--yes"]).output.strip() == "vpc-1"
 
 
+
+
+# ---------------------------------------------------------------------------
+# api-tokens (contract 0.16.0): the commands the platform-docs page shows
+# ---------------------------------------------------------------------------
+
+API_TOKEN = {
+    "id": "cred_7f3a9c2e", "name": "ci-deploy", "description": "GitHub Actions deploys", "scopes": ["vm.read", "vm.write"],
+    "workspace_scope": "selected", "workspace_ids": ["907479"], "status": "active",
+    "token_prefix": "ibee_prod_key_ab12", "expires_at": "2027-06-30T00:00:00Z", "last_used_at": None, "created_at": TS,
+}
+
+
+def test_api_tokens_documented_commands(gw) -> None:
+    gw.on("GET", "api-token-scopes", {"items": [{"scope": "vm.read", "description": "View Cloud and GPU VMs."}]})
+    gw.on("GET", "api-tokens", {"items": [API_TOKEN], "total": 1})
+    gw.on("POST", "api-tokens", (201, {**API_TOKEN, "token": "ibee_prod_key_secret"}))
+    gw.on("GET", "api-tokens/cred_7f3a9c2e", API_TOKEN)
+    gw.on("DELETE", "api-tokens/cred_7f3a9c2e", {"id": "cred_7f3a9c2e", "status": "revoked", "revoked_at": TS})
+
+    assert json.loads(run(["api-tokens", "scopes"]).output)["items"][0]["scope"] == "vm.read"
+    assert run(["-o", "id", "api-tokens", "list"]).output.strip() == "cred_7f3a9c2e"
+    created = run(["api-tokens", "create", "--name", "ci-deploy", "--description", "GitHub Actions deploys",
+                   "--scopes", "vm.read", "--scopes", "vm.write", "--workspace-ids", "907479",
+                   "--expires-at", "2027-06-30T00:00:00Z"])
+    assert created.exit_code == 0, created.output
+    assert json.loads(created.output)["token"] == "ibee_prod_key_secret"
+    assert gw.last("POST", "api-tokens").json == {
+        "name": "ci-deploy", "description": "GitHub Actions deploys", "scopes": ["vm.read", "vm.write"],
+        "workspace_ids": ["907479"], "expires_at": "2027-06-30T00:00:00Z",
+    }
+    assert json.loads(run(["api-tokens", "get", "cred_7f3a9c2e"]).output)["name"] == "ci-deploy"
+    revoked = run(["api-tokens", "delete", "cred_7f3a9c2e", "--yes"])
+    assert revoked.exit_code == 0 and json.loads(revoked.output)["status"] == "revoked"
+    assert {tuple(c.params["workspace_id"]) for c in gw.calls} == {(WS,)}
+
+
+def test_api_token_delete_asks_first(gw) -> None:
+    result = run(["api-tokens", "delete", "cred_7f3a9c2e"], input="n\n")
+    assert result.exit_code == 1 and "Aborted" in result.output
+    assert gw.calls == []

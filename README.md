@@ -2,7 +2,7 @@
 
 Official command-line interface for the IBEE Solutions cloud platform, built on the
 [`ibee` Python SDK](https://github.com/IBEE/ibee-python). It has one command per
-operation of the IBEE public API (contract 0.16.0, 233 operations): each command makes
+operation of the IBEE public API (contract 0.18.0, 271 operations): each command makes
 that operation's one SDK call and prints the server's answer. The server decides
 prices, eligibility, limits and states; the CLI checks nothing before sending.
 
@@ -37,7 +37,7 @@ sent as every operation's `workspace_id`.
 
 `ibee --help` lists the groups (`vms`, `gpus`, `ops`, `compute`, `kubernetes`,
 `block-storage`, `buckets`, `cdn`, `secrets`, `vpcs`, `reserved-ips`, `firewalls`,
-`load-balancers`, `registries`, `billing`); [COMMANDS.md](COMMANDS.md) lists every command with its API operation,
+`load-balancers`, `registries`, `billing`, `api-tokens`); [COMMANDS.md](COMMANDS.md) lists every command with its API operation,
 and `ibee COMMAND --help` shows each option's description from the contract.
 
 Every command follows the contract, field for field:
@@ -51,7 +51,11 @@ Every command follows the contract, field for field:
   `@FILE` reads the file, `@-` standard input (`--rules @rules.json`);
 - `X-Idempotency-Key` (and the `Idempotency-Key` of Container Registry plan upgrade,
   Secret Manager enable and app-credential create, and load balancer and Kubernetes
-  changes) is `--idempotency-key`; without it the SDK sends a new random key.
+  changes) is `--idempotency-key`; without it the SDK sends a new random key;
+- each command calls the SDK method Fern generates for its operation:
+  `x-fern-sdk-group-name` / `x-fern-sdk-method-name` when the contract has them
+  (`ibee api-tokens scopes` calls `client.api_tokens.list_scopes`), else the tag and
+  operationId.
 
 ```bash
 ibee compute sites
@@ -78,6 +82,22 @@ ibee secrets credentials create --name ci --access read --folder apps
 ibee secrets update apps/billing/db --custom-metadata '{"owner": "billing"}'
 ibee load-balancers regions
 ibee registries tokens create REGISTRY_ID --token-name ci-push --permission PULL_PUSH
+```
+
+### API tokens
+
+A token with `api-tokens.write` creates, lists, reads and revokes its owner's API
+tokens. A new token never gets more access than the token that creates it (403
+`scope_not_held`, `workspace_not_held` or `expiry_exceeds_parent`). The value is in
+`token` of the `create` answer only.
+
+```bash
+ibee api-tokens scopes
+ibee api-tokens list
+ibee api-tokens create --name ci-deploy --description "GitHub Actions deploys" \
+  --scopes vm.read --scopes vm.write --workspace-ids 907479 --expires-at 2027-06-30T00:00:00Z
+ibee api-tokens get TOKEN_ID
+ibee api-tokens delete TOKEN_ID --yes
 ```
 
 ### VM creates: `--billing-interval`
