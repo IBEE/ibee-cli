@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.13.0
+
+- Update to public API contract 0.18.0 (271 commands) and the 0.13 Python SDK
+  (`ibee>=0.13.0,<0.14`).
+- New `ibee api-tokens` group: `scopes`, `list`, `create`, `get TOKEN_ID` and
+  `delete TOKEN_ID` (asks for confirmation unless `--yes`). `create` takes `--name`,
+  `--description`, `--scopes` and `--workspace-ids` (each repeated once per value) and
+  `--expires-at` (RFC 3339); the answer's `token` is shown once. Needs scope
+  `api-tokens.read` / `api-tokens.write`.
+- `scripts/generate_commands.py` calls the SDK method Fern names from
+  `x-fern-sdk-group-name` / `x-fern-sdk-method-name` when an operation has them
+  (`client.api_tokens.list_scopes`), else from the tag and operationId as before. No
+  existing command changes.
 
 ## 0.12.0 (3 December 2026)
 

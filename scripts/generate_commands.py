@@ -2,7 +2,9 @@
 """Generate the CLI's commands from the public API contract (``contract/ibee-cloud.yaml``).
 
 One command per contract operation, each making that operation's one SDK call and
-printing the server's answer:
+printing the server's answer. The SDK call is ``client.<resource>.<method>`` as Fern
+names it: the resource from ``x-fern-sdk-group-name`` (else the first tag) and the
+method from ``x-fern-sdk-method-name`` (else the operationId), both in snake_case.
 
 * path parameters are positional arguments, in path order;
 * query parameters, headers and request-body fields are options named after the
@@ -76,6 +78,7 @@ GROUPS = [
     ("load_balancers", "load-balancers", "Regional load balancers"),
     ("registries", "registries", "Container Registry"),
     ("billing", "billing", "Organization wallet balance and top-ups"),
+    ("api_tokens", "api-tokens", "Platform API tokens: scopes, create, list, read and revoke"),
 ]
 
 SUBGROUP_HELP = {
@@ -335,6 +338,12 @@ COMMANDS = {
     "listContainerRegistryVulnerabilities": "registries vulnerabilities list",
     "listContainerRegistrySboms": "registries sboms list",
     "getContainerRegistrySbom": "registries sboms get",
+    # API tokens
+    "listApiTokenScopes": "api-tokens scopes",
+    "listApiTokens": "api-tokens list",
+    "createApiToken": "api-tokens create",
+    "getApiToken": "api-tokens get",
+    "deleteApiToken": "api-tokens delete",
 }
 
 #: Commands that ask for confirmation besides every DELETE (``--yes`` skips it).
@@ -374,6 +383,23 @@ def snake(name: str) -> str:
     """Fern's Python names: ``revokeS3Credential`` -> ``revoke_s3credential``, ``Secret Store`` -> ``secret_store``."""
     name = re.sub(r"(?<=[a-z])(?=[A-Z])", "_", name)
     return re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_").lower()
+
+
+def sdk_names(op: dict) -> tuple[str, str]:
+    """``(resource, method)`` of an operation's generated Python SDK call.
+
+    Fern names the resource after ``x-fern-sdk-group-name`` and the method after
+    ``x-fern-sdk-method-name`` when the operation has them (``apiTokens`` / ``listScopes``
+    -> ``client.api_tokens.list_scopes``), else after its first tag and its operationId.
+    """
+    tag = (op.get("tags") or [""])[0]
+    group = op.get("x-fern-sdk-group-name")
+    if isinstance(group, list):
+        if len(group) > 1:  # Fern nests these (client.a.b); no command calls one yet
+            raise SystemExit(f"{op['operationId']}: nested x-fern-sdk-group-name {group} is not supported")
+        group = group[0] if group else None
+    method = op.get("x-fern-sdk-method-name")
+    return snake(group or tag), snake(method or op["operationId"])
 
 
 class Contract:
@@ -543,7 +569,7 @@ def build(contract: Contract) -> list:
         if op_id not in COMMANDS:
             raise SystemExit(f"{op_id} ({method.upper()} {path}) has no command name in scripts/generate_commands.py")
         group_cli, *words = COMMANDS[op_id].split()
-        tag = (op.get("tags") or [""])[0]
+        resource, sdk_method = sdk_names(op)
         command = Command(
             operation_id=op_id,
             method=method.upper(),
@@ -552,8 +578,8 @@ def build(contract: Contract) -> list:
             description=clean(op.get("description")),
             group=group_of[group_cli],
             words=words,
-            resource=snake(tag),
-            sdk_method=snake(op_id),
+            resource=resource,
+            sdk_method=sdk_method,
             confirm=method == "delete" or op_id in CONFIRM,
             vm_create=VM_CREATES.get(op_id),
             vm_resize=VM_RESIZES.get(op_id),
