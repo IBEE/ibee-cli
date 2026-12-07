@@ -2,7 +2,7 @@
 
 # Command reference
 
-One `ibee` command per operation of the IBEE public API contract 0.18.0 (271 operations). Path parameters are arguments; every query parameter, header and request-body field is an option of the same name (`ssh_key_ids` is `--ssh-key-ids`). `ibee COMMAND --help` shows each option's description from the contract.
+One `ibee` command per operation of the IBEE public API contract 0.20.0 (283 operations). Path parameters are arguments; every query parameter, header and request-body field is an option of the same name (`ssh_key_ids` is `--ssh-key-ids`). `ibee COMMAND --help` shows each option's description from the contract.
 
 ## `ibee vms`
 
@@ -149,7 +149,7 @@ Compute catalog: sites, plans, images and recovery storage plans.
 
 ## `ibee kubernetes`
 
-Managed Kubernetes clusters, node pools, operations and kubeconfig.
+Managed Kubernetes clusters, node pools, access, kubeconfigs, registries, Optimize and operations.
 
 | Command | Operation | API |
 | --- | --- | --- |
@@ -164,6 +164,18 @@ Managed Kubernetes clusters, node pools, operations and kubeconfig.
 | `ibee kubernetes node-pools create CLUSTER_ID` | `createKubernetesNodePool` | `POST /kubernetes/clusters/{cluster_id}/node-pools` |
 | `ibee kubernetes node-pools resize CLUSTER_ID NODE_POOL_ID` | `updateKubernetesNodePool` | `PATCH /kubernetes/clusters/{cluster_id}/node-pools/{node_pool_id}` |
 | `ibee kubernetes node-pools delete CLUSTER_ID NODE_POOL_ID` (asks for confirmation; `--yes` skips it) | `deleteKubernetesNodePool` | `DELETE /kubernetes/clusters/{cluster_id}/node-pools/{node_pool_id}` |
+| `ibee kubernetes access get CLUSTER_ID` | `getKubernetesClusterAccess` | `GET /kubernetes/clusters/{cluster_id}/access` |
+| `ibee kubernetes access set CLUSTER_ID` | `updateKubernetesClusterAccess` | `PUT /kubernetes/clusters/{cluster_id}/access` |
+| `ibee kubernetes kubeconfigs list CLUSTER_ID` | `listKubernetesKubeconfigs` | `GET /kubernetes/clusters/{cluster_id}/kubeconfigs` |
+| `ibee kubernetes kubeconfigs revoke CLUSTER_ID KUBECONFIG_ID` (asks for confirmation; `--yes` skips it) | `revokeKubernetesKubeconfig` | `DELETE /kubernetes/clusters/{cluster_id}/kubeconfigs/{kubeconfig_id}` |
+| `ibee kubernetes registries list CLUSTER_ID` | `listKubernetesClusterRegistries` | `GET /kubernetes/clusters/{cluster_id}/registries` |
+| `ibee kubernetes registries attach CLUSTER_ID` | `attachKubernetesClusterRegistries` | `POST /kubernetes/clusters/{cluster_id}/registries` |
+| `ibee kubernetes registries detach CLUSTER_ID REGISTRY_ID` (asks for confirmation; `--yes` skips it) | `detachKubernetesClusterRegistry` | `DELETE /kubernetes/clusters/{cluster_id}/registries/{registry_id}` |
+| `ibee kubernetes tier CLUSTER_ID` (asks for confirmation; `--yes` skips it) | `upgradeKubernetesClusterTier` | `POST /kubernetes/clusters/{cluster_id}/tier` |
+| `ibee kubernetes optimize on CLUSTER_ID` | `enableKubernetesOptimize` | `POST /kubernetes/clusters/{cluster_id}/optimize` |
+| `ibee kubernetes optimize off CLUSTER_ID` (asks for confirmation; `--yes` skips it) | `disableKubernetesOptimize` | `DELETE /kubernetes/clusters/{cluster_id}/optimize` |
+| `ibee kubernetes optimize show CLUSTER_ID` | `getKubernetesOptimization` | `GET /kubernetes/clusters/{cluster_id}/optimization` |
+| `ibee kubernetes workload-usage CLUSTER_ID NAMESPACE KIND NAME` | `getKubernetesWorkloadUsage` | `GET /kubernetes/clusters/{cluster_id}/optimization/workloads/{namespace}/{kind}/{name}/usage` |
 | `ibee kubernetes operation OPERATION_ID` | `getKubernetesOperation` | `GET /kubernetes/operations/{operation_id}` |
 
 ## `ibee block-storage`

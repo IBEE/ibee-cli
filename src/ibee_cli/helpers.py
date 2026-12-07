@@ -52,6 +52,20 @@ def json_arg(value: Optional[str], option: str) -> Any:
     return None  # pragma: no cover - fail_usage always raises
 
 
+def json_object(value: Any, option: str, **fields: Any) -> Any:
+    """A JSON object option with its fields' own options set on top (``kubernetes delete``:
+    ``--delete`` and ``--vpc``, ``--load-balancer``...). Options left out are not sent;
+    with none given the JSON option is sent as given."""
+    given = compact(**fields)
+    if not given:
+        return value
+    if value is None:
+        return given
+    if not isinstance(value, dict):
+        context.fail_usage(f"{option} must be a JSON object to combine with {', '.join(sorted(given))}")
+    return {**value, **given}
+
+
 def confirm(ctx: typer.Context, yes: bool, prompt: str) -> None:
     """Ask before a destructive command unless ``--yes`` (or the global ``--yes``/``IBEE_ASSUME_YES``).
 
@@ -82,4 +96,4 @@ def write_bytes(chunks: Iterable[bytes]) -> None:
     stream.flush()
 
 
-__all__ = ["compact", "confirm", "json_arg", "read_file", "sdk", "workspace", "write_bytes"]
+__all__ = ["compact", "confirm", "json_arg", "json_object", "read_file", "sdk", "workspace", "write_bytes"]

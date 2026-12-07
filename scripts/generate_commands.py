@@ -28,6 +28,10 @@ Two conveniences:
 * ``buckets objects upload BUCKET KEY FILE``, next to ``buckets objects upload-link``:
   the SDK's ``upload_file`` computes the file's size and SHA-256, gets the upload link
   and PUTs the file to it.
+* ``kubernetes delete``: besides ``--delete JSON``, each field of the ``delete`` object
+  is an option of its own (``--vpc``, ``--nat-gateway``, ``--load-balancer ID`` and
+  ``--volume ID``, repeatable, and ``--all``), set on top of ``--delete`` (see
+  ``EXPANDED``).
 
 Writes ``src/ibee_cli/commands/<group>.py``, ``src/ibee_cli/commands/__init__.py`` and
 ``COMMANDS.md``. Run it after changing the contract or this file:
@@ -67,7 +71,7 @@ GROUPS = [
     ("vpus", "vpus", "VPU VMs (video processing card; hourly only, no resize or events)"),
     ("ops", "ops", "Async compute operations of cloud and GPU VMs"),
     ("compute", "compute", "Compute catalog: sites, plans, images and recovery storage plans"),
-    ("kubernetes", "kubernetes", "Managed Kubernetes clusters, node pools, operations and kubeconfig"),
+    ("kubernetes", "kubernetes", "Managed Kubernetes clusters, node pools, access, kubeconfigs, registries, Optimize and operations"),
     ("block_storage", "block-storage", "Block Storage volumes and plans"),
     ("buckets", "buckets", "Object Storage buckets, bucket settings and S3 credentials"),
     ("cdn", "cdn", "CDN distributions, website configuration and custom domains"),
@@ -92,6 +96,10 @@ SUBGROUP_HELP = {
     "vpus backup-policy": "VPU VM automated backup policy",
     "vpus backups": "VPU VM backup runs, recovery points and restores",
     "kubernetes node-pools": "Node pools of a Kubernetes cluster",
+    "kubernetes access": "Who may get a kubeconfig for a cluster",
+    "kubernetes kubeconfigs": "A cluster's kubeconfigs: list and revoke (`kubernetes kubeconfig` issues one)",
+    "kubernetes registries": "Container registries a cluster may pull from",
+    "kubernetes optimize": "Optimize: usage collection and right-sizing advice for a cluster",
     "buckets lifecycle": "Bucket lifecycle rules",
     "buckets cors": "Bucket CORS rules",
     "buckets object-lock": "Bucket Object Lock default retention",
@@ -188,6 +196,19 @@ COMMANDS = {
     "deleteKubernetesNodePool": "kubernetes node-pools delete",
     "getKubernetesOperation": "kubernetes operation",
     "getKubernetesClusterResources": "kubernetes resources",
+    # Kubernetes access, kubeconfigs, registries, HA upgrade and Optimize (contract 0.20.0)
+    "getKubernetesClusterAccess": "kubernetes access get",
+    "updateKubernetesClusterAccess": "kubernetes access set",
+    "listKubernetesKubeconfigs": "kubernetes kubeconfigs list",
+    "revokeKubernetesKubeconfig": "kubernetes kubeconfigs revoke",
+    "listKubernetesClusterRegistries": "kubernetes registries list",
+    "attachKubernetesClusterRegistries": "kubernetes registries attach",
+    "detachKubernetesClusterRegistry": "kubernetes registries detach",
+    "upgradeKubernetesClusterTier": "kubernetes tier",
+    "enableKubernetesOptimize": "kubernetes optimize on",
+    "disableKubernetesOptimize": "kubernetes optimize off",
+    "getKubernetesOptimization": "kubernetes optimize show",
+    "getKubernetesWorkloadUsage": "kubernetes workload-usage",
     # Block Storage
     "listBlockStoragePlans": "block-storage plans",
     "listBlockVolumes": "block-storage list",
@@ -352,6 +373,7 @@ CONFIRM = {
     "destroySecretManagerSecretVersions",  # permanent: destroyed versions can't come back
     "revokeS3Credential",
     "purgeCdnCache",
+    "upgradeKubernetesClusterTier",  # permanent: a cluster can't go back to Standard
     *(op.format(K=k) for k in ("CloudVm", "GpuVm", "VpuVm") for op in ("restore{K}Snapshot", "restore{K}Backup", "cancel{K}BackupRestore", "detach{K}Volume")),
 }
 
@@ -359,6 +381,12 @@ CONFIRM = {
 VM_CREATES = {"createCloudVm": "cloud", "createGpuVm": "gpu", "createVpuVm": "vpu"}
 #: The VM resizes: the same, for the target plan named by the CLI-only ``--plan-id``.
 VM_RESIZES = {"resizeCloudVm": "cloud", "resizeGpuVm": "gpu"}
+
+#: Object body fields whose own fields are options too, set on top of the JSON option:
+#: ``{operationId: (body field, {its field: option name when not --<field>})}``.
+EXPANDED = {
+    "deleteKubernetesCluster": ("delete", {"load_balancers": "--load-balancer", "volumes": "--volume"}),
+}
 
 #: The upload link: ``buckets objects upload`` sends a whole file with it (the SDK's ``upload_file``).
 UPLOAD_LINK = "createObjectUploadLink"
@@ -370,7 +398,7 @@ HEADER_KWARGS = {"x-idempotency-key": "idempotency_key", "idempotency-key": "ide
 GLOBAL_PARAMS = {"workspace_id"}  # the global --workspace option (the SDK sends the client's)
 #: Python names generated code uses itself; a field with one of them gets a trailing ``_``.
 RESERVED = {"ctx", "yes", "result", "client", "typer", "List", "Optional", "compact", "confirm", "emit", "json_arg",
-            "sdk", "workspace", "write_bytes", "read_file", "vm_billing_catalog", "handle_api_errors", "app", "range", "type", "format", "id", "filter", "list", "dict", "set", "all", "any", "max", "min",
+            "sdk", "workspace", "write_bytes", "read_file", "vm_billing_catalog", "handle_api_errors", "app", "json_object", "range", "type", "format", "id", "filter", "list", "dict", "set", "all", "any", "max", "min",
             "input", "next", "iter", "sum", "len", "str", "int", "float", "bool", "object", "hash", "vars", "dir"}
 
 
@@ -481,6 +509,7 @@ class Field:
     kwarg: str  # SDK keyword (path parameters are passed positionally)
     var: str  # Python parameter name in the generated function
     option: str  # --option (empty for path arguments)
+    parent: Optional[str] = None  # a field of this body object (EXPANDED)
 
 
 @dataclass
@@ -623,6 +652,23 @@ def build(contract: Contract) -> list:
                         option="--" + name.replace("_", "-"),
                     )
                 )
+            if op_id in EXPANDED:
+                parent, renamed = EXPANDED[op_id]
+                if parent not in props or contract.kind(props[parent]) != "json":
+                    raise SystemExit(f"{op_id}: EXPANDED names {parent!r}, which is not an object body field")
+                sub_props, _ = contract.properties(props[parent])
+                for name, schema in sub_props.items():
+                    option = renamed.get(name, "--" + name.replace("_", "-"))
+                    kind = contract.kind(schema)
+                    if kind == "json":
+                        raise SystemExit(f"{op_id}: {parent}.{name} is not a scalar or a list of scalars")
+                    command.fields.append(
+                        Field(
+                            name=name, location="body", kind=kind, required=False,
+                            help=field_help(contract, schema, schema), kwarg=name,
+                            var=python_name(option[2:], taken), option=option, parent=parent,
+                        )
+                    )
         command.fields += headers
         options = [f.option for f in command.fields if f.option]
         if len(options) != len(set(options)):
@@ -741,9 +787,13 @@ def render_command(c: Command) -> str:
     if c.empty_body:
         kwargs.append("request={}")
     for f in c.fields:
-        if f.location == "path":
+        if f.location == "path" or f.parent:
             continue
-        if c.vm_create and f.name == "billing_catalog":
+        expanded = [e for e in c.fields if e.parent == f.name]
+        if expanded:
+            fields = "".join(f", {e.kwarg}={e.var}" for e in expanded)
+            value = f"json_object(json_arg({f.var}, {f.option!r}), {f.option!r}{fields})"
+        elif c.vm_create and f.name == "billing_catalog":
             value = f"vm_billing_catalog(client, workspace(ctx), {c.vm_create!r}, plan_id, site_id, billing_catalog, billing_interval)"
         elif c.vm_resize and f.name == "billing_catalog":
             value = f"vm_billing_catalog(client, workspace(ctx), {c.vm_resize!r}, plan_id, None, billing_catalog, billing_interval)"
@@ -807,6 +857,7 @@ def render_module(module: str, cli: str, help_text: str, commands: list, info: d
         "compact": True,
         "confirm": any(c.confirm for c in commands),
         "json_arg": any(f.kind == "json" and not (c.builds_catalog and f.name == "billing_catalog") for c in commands for f in c.fields),
+        "json_object": any(f.parent for c in commands for f in c.fields),
         "sdk": True,
         "workspace": True,
         "write_bytes": any(c.binary for c in commands),

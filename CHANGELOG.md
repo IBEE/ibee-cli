@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.14.0 (unreleased)
+
+- Update to public API contract 0.20.0 (283 commands) and the 0.14 Python SDK
+  (`ibee>=0.14.0,<0.15`).
+- New Kubernetes commands:
+  - `ibee kubernetes access get|set CLUSTER_ID`: who may get a kubeconfig (`set` takes
+    `--mode owner|members|workspace`, `--members JSON` and `--owner-user-id`).
+  - `ibee kubernetes kubeconfigs list CLUSTER_ID` and
+    `kubeconfigs revoke CLUSTER_ID KUBECONFIG_ID` (asks for confirmation unless `--yes`).
+  - `ibee kubernetes registries list|attach|detach`: `attach CLUSTER_ID --registry-id ID`
+    (or `--registry-ids ID`, repeated), `detach CLUSTER_ID REGISTRY_ID` (asks first).
+  - `ibee kubernetes tier CLUSTER_ID --tier ha`: Standard to HA. There is no way back, so
+    it asks for confirmation unless `--yes`.
+  - `ibee kubernetes optimize on|off|show CLUSTER_ID` (`off` asks first) and
+    `ibee kubernetes workload-usage CLUSTER_ID NAMESPACE KIND NAME --days N`.
+- `ibee kubernetes delete` takes each choice of the `delete` object as an option of its
+  own: `--vpc`, `--nat-gateway`, `--load-balancer ID` and `--volume ID` (repeated per ID)
+  and `--all` (send it alone). `--delete JSON` stays; options given with it are set on
+  top of it.
+- `ibee kubernetes kubeconfig` takes `--name`, `--role admin|read` and `--expires-in-days`.
+  It prints the API's answer as before, now with the kubeconfig's `id`, `role`,
+  `expires_at` and `status`.
+- `kubernetes delete-preview` no longer shows `retained_volumes` (contract 0.19.0); the
+  volumes are in `volumes`.
+
 ## 0.13.0
 
 - Update to public API contract 0.18.0 (271 commands) and the 0.13 Python SDK
