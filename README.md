@@ -2,7 +2,7 @@
 
 Official command-line interface for the IBEE Solutions cloud platform, built on the
 [`ibee` Python SDK](https://github.com/IBEE/ibee-python). It has one command per
-operation of the IBEE public API (contract 0.18.0, 271 operations): each command makes
+operation of the IBEE public API (contract 0.20.0, 283 operations): each command makes
 that operation's one SDK call and prints the server's answer. The server decides
 prices, eligibility, limits and states; the CLI checks nothing before sending.
 
@@ -98,6 +98,32 @@ ibee api-tokens create --name ci-deploy --description "GitHub Actions deploys" \
   --scopes vm.read --scopes vm.write --workspace-ids 907479 --expires-at 2027-06-30T00:00:00Z
 ibee api-tokens get TOKEN_ID
 ibee api-tokens delete TOKEN_ID --yes
+```
+
+### Kubernetes
+
+`kubernetes kubeconfig` issues a kubeconfig of your own (`--name`, `--role admin|read`,
+`--expires-in-days`) and prints the API's answer, the kubeconfig included, as every
+command prints its answer; `kubernetes kubeconfigs list|revoke` manages them, and
+`kubernetes access get|set` decides who may get one. `kubernetes delete` takes the
+delete preview's choices as options of their own (`--vpc`, `--nat-gateway`,
+`--load-balancer ID` and `--volume ID`, each repeated per ID, or `--all` alone), set on
+top of `--delete JSON` when both are given. `kubernetes tier --tier ha` (Standard to HA,
+no way back) asks for confirmation unless `--yes`.
+
+```bash
+ibee kubernetes delete-preview CLUSTER_ID
+ibee kubernetes delete CLUSTER_ID --vpc --nat-gateway --load-balancer LB_ID --volume VOLUME_ID --yes
+ibee kubernetes kubeconfig CLUSTER_ID --name laptop --role read --expires-in-days 30
+ibee kubernetes kubeconfigs list CLUSTER_ID
+ibee kubernetes kubeconfigs revoke CLUSTER_ID KUBECONFIG_ID --yes
+ibee kubernetes access set CLUSTER_ID --mode members --members '[{"user_id": "1042", "role": "read"}]'
+ibee kubernetes registries attach CLUSTER_ID --registry-id REGISTRY_ID
+ibee kubernetes registries detach CLUSTER_ID REGISTRY_ID --yes
+ibee kubernetes tier CLUSTER_ID --tier ha --yes
+ibee kubernetes optimize on CLUSTER_ID
+ibee kubernetes optimize show CLUSTER_ID
+ibee kubernetes workload-usage CLUSTER_ID NAMESPACE KIND NAME --days 7
 ```
 
 ### VM creates: `--billing-interval`

@@ -30,7 +30,10 @@ CONFIRMED_POSTS = {
     "restoreCloudVmSnapshot", "restoreCloudVmBackup", "detachCloudVmVolume", "cancelCloudVmBackupRestore",
     "restoreGpuVmSnapshot", "restoreGpuVmBackup", "detachGpuVmVolume", "cancelGpuVmBackupRestore",
     "restoreVpuVmSnapshot", "restoreVpuVmBackup", "detachVpuVmVolume", "cancelVpuVmBackupRestore",
+    "upgradeKubernetesClusterTier",
 }
+#: Options besides the contract's fields: each field of the ``delete`` object (``--delete JSON`` stays).
+EXPANDED = {"deleteKubernetesCluster": ["--all", "--vpc", "--nat-gateway", "--load-balancer", "--volume"]}
 #: Convenience commands besides the one command per operation (they call the SDK's helpers).
 CONVENIENCES = {"buckets objects upload"}
 #: The 23 operations contract 0.6.2 removed (from 0.5.0) and the commands that called them.
@@ -128,8 +131,8 @@ TREE = command_tree()
 
 
 def test_one_command_per_operation() -> None:
-    assert len(OPS) == 271
-    assert CONTRACT["info"]["version"] == "0.18.0"
+    assert len(OPS) == 283
+    assert CONTRACT["info"]["version"] == "0.20.0"
     assert set(TREE) == {op.id for op in OPS}
 
 
@@ -162,6 +165,7 @@ def test_flags_map_one_to_one(op: SimpleOp) -> None:
         expected["--plan-id"] = False  # CLI-only: names the plan whose billing_catalog is sent
     if op.confirm:
         expected["--yes"] = False
+    expected.update(dict.fromkeys(EXPANDED.get(op.id, []), False))
     assert {name: option.required for name, option in options.items()} == expected
 
 
