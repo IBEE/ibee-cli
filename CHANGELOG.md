@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.14.0 (unreleased)
+## 0.14.0 (8 December 2026)
 
 - Update to public API contract 0.20.0 (283 commands) and the 0.14 Python SDK
   (`ibee>=0.14.0,<0.15`).
