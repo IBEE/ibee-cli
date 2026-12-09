@@ -8,9 +8,29 @@ on:
   workflow_dispatch:
 
 jobs:
+  route-sdk-calls:
+    if: >-
+      !cancelled() && github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' || (github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository))
+    permissions: {}
+    uses: relayrunner/actions/.github/workflows/relay.yml@705d718b517db4734bc71c91dfde2d52f55d6a52 # v1
+    with:
+      os: linux
+      depot: auto
+      blacksmith: auto
+      checklane: auto
+      github: ubuntu-latest
+
   sdk-calls:
+    if: >-
+      !cancelled() &&
+      (needs.route-sdk-calls.result == 'success' || needs.route-sdk-calls.result == 'skipped')
+    needs: [route-sdk-calls]
     name: SDK calls exist (ibee from ${{ matrix.sdk }})
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ needs.route-sdk-calls.result == 'skipped' && 'ubuntu-latest' ||
+        needs.route-sdk-calls.outputs.runner }}
     strategy:
       fail-fast: false
       matrix:
