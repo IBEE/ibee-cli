@@ -53,25 +53,25 @@ def test_bad_endpoint_is_a_usage_error(monkeypatch: pytest.MonkeyPatch) -> None:
     assert result.exit_code == 2 and "Invalid IBEE base URL" in result.output
     monkeypatch.setenv("IBEE_ENV", "staging")
     assert runner.invoke(app, [*BASE, "compute", "sites"]).exit_code == 2
+    assert runner.invoke(app, [*BASE, "--dev", "compute", "sites"]).exit_code == 2
 
 
 def test_endpoint_precedence(monkeypatch: pytest.MonkeyPatch) -> None:
     def base(**kw) -> str:
-        settings = context.Settings(token="t", workspace=WS, dev=kw.pop("dev", False), base_url=kw.pop("base_url", None), **kw)
+        settings = context.Settings(token="t", workspace=WS, base_url=kw.pop("base_url", None), **kw)
         return context.get_client(settings)._client_wrapper.get_base_url()
 
     assert base() == "https://api.ibee.ai/v1"
-    assert base(dev=True) == "https://api.ibee.co.in/v1"
-    assert base(dev=True, base_url="https://override.example.test/v1") == "https://override.example.test/v1"
+    assert base(base_url="https://override.example.test/v1") == "https://override.example.test/v1"
     assert base(endpoint="https://endpoint.example.test/v1") == "https://endpoint.example.test/v1"
-    monkeypatch.setenv("IBEE_ENV", "dev")
-    assert base() == "https://api.ibee.co.in/v1"
+    monkeypatch.setenv("IBEE_ENV", "production")
+    assert base() == "https://api.ibee.ai/v1"
 
 
 def test_requests_send_the_cli_user_agent(monkeypatch: pytest.MonkeyPatch) -> None:
     """The real client from ``get_client`` sends ``ibee-cli/<version>`` and keeps the SDK's other headers."""
     assert context.USER_AGENT == f"ibee-cli/{__version__}"
-    client = context.get_client(context.Settings(token="t", workspace=WS, dev=False, base_url=None))
+    client = context.get_client(context.Settings(token="t", workspace=WS, base_url=None))
     assert client._client_wrapper.get_headers()["User-Agent"] == f"ibee-cli/{__version__}"
 
     sent: list[httpx.Request] = []

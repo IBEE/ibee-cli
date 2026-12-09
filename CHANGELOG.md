@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The CLI names only the production API, `https://api.ibee.ai/v1`. The `--dev` option is
+  gone; to call another endpoint, pass `--base-url` or set `IBEE_BASE_URL`.
+
 ## 0.14.0 (8 December 2026)
 
 - Update to public API contract 0.20.0 (283 commands) and the 0.14 Python SDK
@@ -156,8 +161,8 @@
 The CLI follows the public API contract 0.7.1 (225 operations) one to one, on the
 Python SDK 0.6.0, which is now the plain generated client. Every command is one
 contract operation: it makes that operation's one SDK call and prints the server's
-answer. All client-side workflow and rule layers are gone; the API (through
-portal-client-api) runs the portal's checks and answers. This release also carries
+answer. All client-side workflow and rule layers are gone; the API runs the
+portal's checks and answers. This release also carries
 the Container Registry commands prepared for contract 0.5.0.
 
 ### Changed
@@ -569,8 +574,7 @@ Requires `ibee>=0.4.0,<0.5.0`.
   portal's billing explanation and top-up guidance for 402, the missing scope
   for 403 `insufficient_scope`, field errors for 422, and request IDs for 5xx.
   The 404 message no longer mentions routes rolling out.
-- A token whose environment does not match the endpoint (`ibee_dev_key_` with
-  `api.ibee.ai`, `ibee_prod_key_` with `api.ibee.co.in`) exits 2 before any request.
+- A token whose environment does not match the endpoint exits 2 before any request.
 - An invalid `IBEE_ENV` value exits 2 (it previously fell back to production).
   An unsafe `--base-url` (plain `http://` other than localhost, credentials,
   query or fragment) exits 2.
@@ -638,8 +642,7 @@ Requires `ibee>=0.4.0,<0.5.0`.
   stopped|suspended`, and `--node-name` and `--vm-type` default to the volume's
   attachment. `resize` refuses shrinking and, for an attached volume, needs
   `--vm-state stopped|suspended` or `--allow-online`.
-- `buckets create`: `--region` is optional on api.ibee.ai (`in-south-1`) and
-  api.ibee.co.in (`in-south-2`); names follow the portal rule (upper case is
+- `buckets create`: `--region` is optional on api.ibee.ai (`in-south-1`); names follow the portal rule (upper case is
   rejected); `--default-retention` no longer needs `--bucket-lock` (Object Lock is
   switched on automatically; `--no-bucket-lock` with a retention exits 2).
 - `buckets update --private` asks for confirmation (the bucket's CDN distribution and
