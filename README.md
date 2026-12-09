@@ -160,14 +160,13 @@ operations.
 | --- | --- | --- |
 | `--token` | `IBEE_TOKEN` (or `IBEE_API_TOKEN`) | API token |
 | `--workspace`, `-w` | `IBEE_WORKSPACE_ID` | Workspace ID (`workspace_id`) |
-| `--dev` | `IBEE_ENV=dev` | Use the development environment |
 | `--base-url` | `IBEE_BASE_URL`, `IBEE_ENDPOINT` | Custom API endpoint |
 | `-o`, `--output` | `IBEE_OUTPUT` | `json` (default), `yaml`, `table` or `id` |
 | `--json` | | Same as `-o json` |
 | `--yes`, `-y` | `IBEE_ASSUME_YES=1` | Answer yes to every confirmation |
 
-The endpoint is chosen in this order: `--base-url`, `IBEE_BASE_URL`, `IBEE_ENDPOINT`,
-`--dev`, `IBEE_ENV`; the default is production, `https://api.ibee.ai/v1`.
+The endpoint is chosen in this order: `--base-url`, `IBEE_BASE_URL`, `IBEE_ENDPOINT`;
+the default is production, `https://api.ibee.ai/v1`.
 
 ## Output
 

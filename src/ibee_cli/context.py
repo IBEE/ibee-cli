@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 import typer
-from ibee import Ibee, IbeeEnvironment
+from ibee import Ibee
 
 from . import __version__
 
@@ -32,7 +32,6 @@ class Settings:
 
     token: Optional[str]
     workspace: Optional[str]
-    dev: bool
     base_url: Optional[str]
     output: Optional[str] = None
     assume_yes: bool = False
@@ -57,8 +56,8 @@ def get_client(settings: Settings) -> Ibee:
     """The SDK client for these options.
 
     Every operation of the contract takes ``workspace_id``; the SDK sends the client's.
-    Endpoint precedence: ``--base-url``, ``IBEE_BASE_URL``, ``IBEE_ENDPOINT``, ``--dev``, then
-    ``IBEE_ENV`` (default production).
+    Endpoint precedence: ``--base-url``, ``IBEE_BASE_URL``, ``IBEE_ENDPOINT``, then
+    ``IBEE_ENV`` (``prod``; default production).
     """
     if not settings.token:
         fail_usage("No API token. Set IBEE_TOKEN (or pass --token). Create one in the portal under Settings > API Tokens.")
@@ -70,7 +69,6 @@ def get_client(settings: Settings) -> Ibee:
             token=settings.token,
             workspace_id=settings.workspace,
             base_url=explicit,
-            environment=IbeeEnvironment.DEVELOPMENT if settings.dev and not explicit else None,
             timeout=REQUEST_TIMEOUT_SECONDS,
             headers={"User-Agent": USER_AGENT},
         )
@@ -91,7 +89,6 @@ def normalize_output(value: Optional[str]) -> Optional[str]:
 def settings_from_env(
     token: Optional[str],
     workspace: Optional[str],
-    dev: bool,
     base_url: Optional[str],
     as_json: bool = False,
     *,
@@ -108,7 +105,6 @@ def settings_from_env(
     return Settings(
         token=token or os.environ.get("IBEE_TOKEN") or os.environ.get("IBEE_API_TOKEN"),
         workspace=workspace if workspace is not None else os.environ.get("IBEE_WORKSPACE_ID"),
-        dev=dev,
         base_url=base_url or os.environ.get("IBEE_BASE_URL"),
         output=mode,
         assume_yes=assume_yes or is_truthy_env("IBEE_ASSUME_YES"),

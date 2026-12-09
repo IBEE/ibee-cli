@@ -41,11 +41,10 @@ def main(
     workspace: str = typer.Option(
         None, "--workspace", "-w", help="Workspace ID, sent as workspace_id (default: IBEE_WORKSPACE_ID env)"
     ),
-    dev: bool = typer.Option(False, "--dev", help="Use the development environment"),
     base_url: str = typer.Option(
         None,
         "--base-url",
-        help="Override the API base URL (default: IBEE_BASE_URL, then IBEE_ENDPOINT, then IBEE_ENV)",
+        help="Override the API base URL (default: IBEE_BASE_URL, then IBEE_ENDPOINT)",
     ),
     output: Optional[str] = typer.Option(
         None,
@@ -73,7 +72,6 @@ def main(
     ctx.obj = settings_from_env(
         token,
         workspace,
-        dev,
         base_url,
         as_json,
         output=output,
