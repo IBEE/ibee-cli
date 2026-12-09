@@ -132,7 +132,7 @@ TREE = command_tree()
 
 def test_one_command_per_operation() -> None:
     assert len(OPS) == 283
-    assert CONTRACT["info"]["version"] == "0.20.0"
+    assert CONTRACT["info"]["version"] == "0.20.1"
     assert set(TREE) == {op.id for op in OPS}
 
 

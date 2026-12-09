@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.15.0 (9 December 2026)
 
 - The CLI names only the production API, `https://api.ibee.ai/v1`. The `--dev` option is
   gone; to call another endpoint, pass `--base-url` or set `IBEE_BASE_URL`.
+- Public API contract 0.20.1 and the 0.15 Python SDK (`ibee>=0.15.0,<0.16`).
 
 ## 0.14.0 (8 December 2026)
 
