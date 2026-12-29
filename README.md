@@ -35,7 +35,7 @@ sent as every operation's `workspace_id`.
 
 ## Commands
 
-`ibee --help` lists the groups (`vms`, `gpus`, `ops`, `compute`, `kubernetes`,
+`ibee --help` lists the groups (`vms`, `gpus`, `vpus`, `ops`, `compute`, `kubernetes`,
 `block-storage`, `buckets`, `cdn`, `secrets`, `vpcs`, `reserved-ips`, `firewalls`,
 `load-balancers`, `registries`, `billing`, `api-tokens`); [COMMANDS.md](COMMANDS.md) lists every command with its API operation,
 and `ibee COMMAND --help` shows each option's description from the contract.
