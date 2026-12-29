@@ -2,7 +2,7 @@
 
 Official command-line interface for the IBEE Solutions cloud platform, built on the
 [`ibee` Python SDK](https://github.com/IBEE/ibee-python). It has one command per
-operation of the IBEE public API (contract 0.20.0, 283 operations): each command makes
+operation of the IBEE public API (contract 0.20.1, 283 operations): each command makes
 that operation's one SDK call and prints the server's answer. The server decides
 prices, eligibility, limits and states; the CLI checks nothing before sending.
 
@@ -35,7 +35,7 @@ sent as every operation's `workspace_id`.
 
 ## Commands
 
-`ibee --help` lists the groups (`vms`, `gpus`, `ops`, `compute`, `kubernetes`,
+`ibee --help` lists the groups (`vms`, `gpus`, `vpus`, `ops`, `compute`, `kubernetes`,
 `block-storage`, `buckets`, `cdn`, `secrets`, `vpcs`, `reserved-ips`, `firewalls`,
 `load-balancers`, `registries`, `billing`, `api-tokens`); [COMMANDS.md](COMMANDS.md) lists every command with its API operation,
 and `ibee COMMAND --help` shows each option's description from the contract.
