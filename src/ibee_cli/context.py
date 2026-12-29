@@ -11,6 +11,8 @@ from ibee import Ibee
 
 from . import __version__
 
+from . import __version__
+
 try:  # the SDK's configuration error (bad base URL), raised before anything is sent
     from ibee.client import IbeeValidationError
 except ImportError:  # pragma: no cover - an SDK without it
