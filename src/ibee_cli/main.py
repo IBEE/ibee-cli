@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+# Route python -m ibee_cli.main through the console entry point before loading the app.
+if __name__ == "__main__":
+    from .entrypoint import run
+
+    raise SystemExit(run())
+
 from typing import Optional
 
 import typer
 
-from . import __version__
 from .commands import GROUPS
 from .context import settings_from_env
+from .entrypoint import VERSION_TEXT
 
 EXIT_CODES_HELP = (
     "Exit codes: 0 ok; 1 other error or declined confirmation; 2 usage or configuration error (nothing sent); "
@@ -30,7 +36,7 @@ for _name, _group in GROUPS:
 
 def _version_callback(value: bool) -> None:
     if value:
-        typer.echo(f"ibee-cli {__version__}")
+        typer.echo(VERSION_TEXT)
         raise typer.Exit()
 
 
@@ -77,7 +83,3 @@ def main(
         output=output,
         assume_yes=assume_yes,
     )
-
-
-if __name__ == "__main__":
-    app()
